@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Portal Tugas Sekolah</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<style>
+    :root {
+        --bg-gradient-start: #667eea;
+        --bg-gradient-end: #d3d3d3;
+        --text-primary: white;
+        --text-secondary: rgba(255,255,255,0.95);
+        --card-bg-start: #f0f0f0f0;
+        --card-bg-end: #f8f9fa;
+        --card-text-primary: #2d3748;
+        --card-text-secondary: #4a5568;
+        --badge-history-bg: linear-gradient(145deg, #fef3c7, #fde68a);
+        --badge-history-color: #92400e;
+        --badge-history-border: #fbbf24;
+        --badge-physics-bg: linear-gradient(145deg, #dbeafe, #bfdbfe);
+        --badge-physics-color: #1e40af;
+        --badge-physics-border: #3b82f6;
+        --badge-english-bg: linear-gradient(145deg, #d1fae5, #a7f3d0);
+        --badge-english-color: #065f46;
+        --badge-english-border: #10b981;
+        --overlay-bg: rgba(129,126,126,0.5);
+        --overlay-backdrop: blur(5px);
+        --close-btn-bg-start: #ff4757;
+        --close-btn-bg-end: #ff6b81;
+        --quiz-btn-bg-start: #667eea;
+        --quiz-btn-bg-end: #764ba2;
+        --quiz-btn-hover-shadow: rgba(0,0,0,0.2);
+        --question-box-bg-start: #f8f9fa;
+        --question-box-bg-end: #e9ecef;
+        --question-box-border: #667eea;
+        --answer-box-bg-start: #e3f2fd;
+        --answer-box-bg-end: #bbdefb;
+        --answer-box-border: #4caf50;
+        --feedback-correct-bg: #d1fae5;
+        --feedback-correct-color: #065f46;
+        --feedback-correct-border: #10b981;
+        --feedback-incorrect-bg: #fee2e2;
+        --feedback-incorrect-color: #991b1b;
+        --feedback-incorrect-border: #ef4444;
+        --body-bg-gradient: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+    }
+    body.light-mode {
+        --bg-gradient-start: #a788;
+        --bg-gradient-end: #000;
+        --text-primary: #ffff;
+        --text-secondary: rgba(26,32,44,0.95);
+        --card-bg-start: #000;
+        --card-bg-end: #000;
+        --card-text-primary: #ef4444;
+        --card-text-secondary: #4a5568;
+        --badge-history-bg: linear-gradient(145deg, #fff9db, #fff3a3);
+        --badge-history-color: #7c6e00;
+        --badge-history-border: #facc15;
+        --badge-physics-bg: linear-gradient(145deg, #dbeafe, #bfdbfe);
+        --badge-physics-color: #1e40af;
+        --badge-physics-border: #3b82f6;
+        --badge-english-bg: linear-gradient(145deg, #d1fae5, #a7f3d0);
+        --badge-english-color: #065f46;
+        --badge-english-border: #10b981;
+        --overlay-bg: rgba(169,169,168,0.5);
+        --overlay-backdrop: none;
+        --close-btn-bg-start: #dc2626;
+        --close-btn-bg-end: #dc2626;
+        --quiz-btn-bg-start: #457b9d;
+        --quiz-btn-bg-end: #1d3557;
+        --quiz-btn-hover-shadow: rgba(0,0,0,0.15);
+        --question-box-bg-start: #000;
+        --question-box-bg-end: #dbeafe;
+        --question-box-border: #1d4ed8;
+        --answer-box-bg-start: #000;
+        --answer-box-bg-end: #d3d3d3;
+        --answer-box-border: #000;
+        --feedback-correct-bg: #d1fae5;
+        --feedback-correct-color: #065f46;
+        --feedback-correct-border: #10b981;
+        --feedback-incorrect-bg: #fee2e2;
+        --feedback-incorrect-color: #991b1b;
+        --feedback-incorrect-border: #ef4444;
+        --body-bg-gradient: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+        background: var(--body-bg-gradient);
+        min-height: 100vh;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        overflow-x: hidden;
+        transition: all 0.3s ease;
+        color: var(--text-primary);
+    }
+    body::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background-image: 
+            radial-gradient(circle at 25% 25%, rgba(255,255,255,0.1) 2px, transparent 2px),
+            radial-gradient(circle at 75% 75%, rgba(255,255,255,0.1) 2px, transparent 2px);
+        background-size: 50px 50px;
+        z-index: -1;
+        transition: background-color 0.3s ease;
+    }
+    .container {
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+        animation: fadeIn 1s ease-out;
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding: 30px 20px;
+        background: rgba(255,255,255,0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        border: 1px solid rgba(255,255,255,0.2);
+        box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        position: relative;
+        color: var(--text-primary);
+        transition: background 0.3s ease, color 0.3s ease;
+    }
+    .header h1 {
+        color: var(--text-primary);
+        font-size: 28px;
+        margin-bottom: 15px;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+    .header p {
+        color: var(--text-secondary);
+        font-size: 16px;
+        max-width: 500px;
+        margin: 0 auto;
+        line-height: 1.6;
+    }
+    #toggle-mode-btn {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: var(--quiz-btn-bg-start);
+        background: linear-gradient(145deg, var(--quiz-btn-bg-start), var(--quiz-btn-bg-end));
+        border: none;
+        color: white;
+        padding: 10px 16px;
+        border-radius: 25px;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 5px 15px var(--quiz-btn-hover-shadow);
+        transition: all 0.3s ease;
+        user-select: none;
+    }
+    #toggle-mode-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px var(--quiz-btn-hover-shadow);
+    }
+    .navigation {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .nav-btn {
+        background: rgba(255,255,255,0.2);
+        color: var(--text-primary);
+        padding: 12px 20px;
+        border-radius: 25px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        border: 2px solid rgba(255,255,255,0.3);
+        cursor: pointer;
+        user-select: none;
+    }
+    .nav-btn.active {
+        background: rgba(255,255,255,0.3);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    .nav-btn:hover {
+        background: rgba(255,255,255,0.3);
+        transform: translateY(-2px);
+    }
+    .content-section {
+        display: none;
+        animation: fadeIn 0.5s ease-out;
+    }
+    .content-section.active {
+        display: block;
+    }
+    .cards-container {
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+        width: 100%;
+        margin-bottom: 40px;
+    }
+    .card {
+        background: linear-gradient(145deg, var(--card-bg-start), var(--card-bg-end));
+        border-radius: 20px;
+        padding: 25px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        position: relative;
+        overflow: hidden;
+        border: none;
+        animation: cardAppear 0.6s ease-out forwards;
+        opacity: 0;
+        transform: translateY(30px);
+        color: var(--card-text-primary);
+    }
+    .card:nth-child(1) { animation-delay: 0.1s; }
+    .card:nth-child(2) { animation-delay: 0.2s; }
+    .card:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes cardAppear {
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .card:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+    }
+    .card-content {
+        text-align: center;
+        position: relative;
+        z-index: 2;
+    }
+    .subject-icon {
+        font-size: 48px;
+        margin-bottom: 20px;
+        display: inline-block;
+        padding: 15px;
+        border-radius: 50%;
+        background: linear-gradient(145deg, #e3f2fd, #bbdefb);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease;
+        color: inherit;
+    }
+    .card:hover .subject-icon {
+        transform: scale(1.1) rotate(5deg);
+    }
+    .history { color: #d97706; }
+    .history-badge { 
+        background: var(--badge-history-bg);
+        color: var(--badge-history-color);
+        border: 2px solid var(--badge-history-border);
+    }
+    .physics { color: #2563eb; }
+    .physics-badge { 
+        background: var(--badge-physics-bg);
+        color: var(--badge-physics-color);
+        border: 2px solid var(--badge-physics-border);
+    }
+    .english { color: #059669; }
+    .english-badge { 
+        background: var(--badge-english-bg);
+        color: var(--badge-english-color);
+        border: 2px solid var(--badge-english-border);
+    }
+    .card h3 {
+        font-size: 22px;
+        margin-bottom: 15px;
+        font-weight: 600;
+    }
+    .card p {
+        font-size: 15px;
+        margin-bottom: 20px;
+        line-height: 1.5;
+        color: var(--card-text-secondary);
+    }
+    .badge {
+        display: inline-block;
+        padding: 8px 16px;
+        border-radius: 25px;
+        font-size: 13px;
+        font-weight: 600;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        user-select: none;
+    }
+    .overlay {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: var(--overlay-bg);
+        display: none;
+        z-index: 1000;
+        backdrop-filter: var(--overlay-backdrop);
+        transition: background 0.3s ease;
+    }
+    .expanded-card {
+        position: fixed;
+        top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+        width: 90%;
+        max-width: 500px;
+        max-height: 80vh;
+        background: linear-gradient(145deg, var(--card-bg-start), var(--card-bg-end));
+        border-radius: 25px;
+        padding: 30px;
+        z-index: 1001;
+        display: none;
+        overflow-y: auto;
+        box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+        color: var(--card-text-primary);
+        transition: background 0.3s ease, color 0.3s ease;
+    }
+    .close-btn {
+        position: absolute;
+        top: 20px; right: 20px;
+        width: 40px; height: 40px;
+        background: linear-gradient(145deg, var(--close-btn-bg-start), var(--close-btn-bg-end));
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 18px;
+        transition: all 0.3s ease;
+        user-select: none;
+    }
+    .close-btn:hover {
+        transform: rotate(90deg) scale(1.1);
+    }
+    .question-box {
+        background: linear-gradient(145deg, var(--question-box-bg-start), var(--question-box-bg-end));
+        border-left: 5px solid var(--question-box-border);
+        padding: 20px;
+        margin: 20px 0;
+        border-radius: 12px;
+        color: var(--card-text-primary);
+    }
+    .answer-box {
+        background: linear-gradient(145deg, var(--answer-box-bg-start), var(--answer-box-bg-end));
+        border-left: 5px solid var(--answer-box-border);
+        padding: 20px;
+        margin: 20px 0;
+        border-radius: 12px;
+        color: var(--card-text-primary);
+    }
+    .question-box h4, .answer-box h4 {
+        margin-bottom: 12px;
+        font-size: 17px;
+        font-weight: 600;
+    }
+    .question-box p, .answer-box p {
+        font-size: 15px;
+        line-height: 1.6;
+    }
+    .quiz-container {
+        background: var(--card-bg-start);
+        border-radius: 20px;
+        padding: 25px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        color: var(--card-text-primary);
+    }
+    .question {
+        font-weight: 600;
+        margin-bottom: 15px;
+        font-size: 18px;
+        color: var(--card-text-primary);
+    }
+    .options {
+        list-style: none;
+        padding: 0;
+        margin-bottom: 20px;
+    }
+    .option-item {
+        margin-bottom: 10px;
+        padding: 12px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        border: 2px solid #e9ecef;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        user-select: none;
+        color: var(--card-text-primary);
+        display: flex;
+        align-items: center;
+    }
+    .option-item:hover {
+        background: #e3f2fd;
+        border-color: #667eea;
+    }
+    .option-item.selected {
+        background: #d1fae5;
+        border-color: #10b981;
+    }
+    .option-item input[type="radio"] {
+        margin-right: 10px;
+        cursor: pointer;
+    }
+    .submit-btn {
+        background: linear-gradient(145deg, var(--quiz-btn-bg-start), var(--quiz-btn-bg-end));
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 25px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        user-select: none;
+    }
+        .submit-btn:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px var(--quiz-btn-hover-shadow);
+    }
+    .submit-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+    .feedback {
+        margin-top: 20px;
+        padding: 15px;
+        border-radius: 10px;
+        font-weight: 600;
+    }
+    .feedback.correct {
+        background: var(--feedback-correct-bg);
+        color: var(--feedback-correct-color);
+        border-left: 4px solid var(--feedback-correct-border);
+    }
+    .feedback.incorrect {
+        background: var(--feedback-incorrect-bg);
+        color: var(--feedback-incorrect-color);
+        border-left: 4px solid var(--feedback-incorrect-border);
+    }
+    .quiz-score {
+        text-align: center;
+        margin-top: 20px;
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--card-text-primary);
+    }
+    .footer {
+        text-align: center;
+        margin-top: 40px;
+        padding: 20px;
+        color: var(--text-primary);
+        font-size: 14px;
+        user-select: none;
+    }
+    @media (min-width: 768px) {
+        .cards-container {
+            flex-direction: row;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+        }
+        .card {
+            width: calc(50% - 15px);
+            min-width: 320px;
+        }
+        .header h1 {
+            font-size: 36px;
+        }
+    }
+    @media (min-width: 1024px) {
+        .card {
+            width: calc(33.333% - 20px);
+        }
+    }
+</style>
+</head>
+<body>
+    <div class="overlay" id="overlay"></div>
+    <div class="container">
+        <div class="header">
+            <h1>🎓Portal Belajar</h1>
+            <p>Kamu Tau Ga Persamaan Kamu Sama Tugas Sekolah, Sama Sama Buat Aku Kepikiran Terus</p>
+            <button id="toggle-mode-btn" aria-label="Toggle Mode Gelap/Terang">☀️</button>
+        </div>
+        <div class="navigation">
+            <button class="nav-btn active" data-tab="portal">🏠 Portal Tugas</button>
+            <button class="nav-btn" data-tab="quiz">🎯 Secret Quiz</button>
+        </div>
+        <div class="content-section active" id="portal-content">
+            <div class="cards-container">
+                <div class="card" data-subject="sejarah">
+                    <div class="card-content">
+                        <div class="subject-icon history"><i class="fas fa-landmark"></i></div>
+                        <h3>Sejarah</h3>
+                        <p>Jelajahi peristiwa bersejarah yang membentuk dunia modern dan pahami makna di balik setiap kejadian</p>
+                        <div class="badge history-badge"><i class="fas fa-book"></i> 4 Soal Tersedia</div>
+                    </div>
+                </div>
+                <div class="card" data-subject="fisika">
+                    <div class="card-content">
+                        <div class="subject-icon physics"><i class="fas fa-atom"></i></div>
+                        <h3>Fisika</h3>
+                        <p>Temukan keajaiban hukum alam melalui eksperimen dan pemecahan masalah yang menantang</p>
+                        <div class="badge physics-badge"><i class="fas fa-flask"></i> 3 Soal Tersedia</div>
+                    </div>
+                </div>
+                <div class="card" data-subject="english">
+                    <div class="card-content">
+                        <div class="subject-icon english"><i class="fas fa-language"></i></div>
+                        <h3>Bahasa Inggris</h3>
+                        <p>Tingkatkan kemampuan berbahasa dengan latihan interaktif dan materi yang menyenangkan</p>
+                        <div class="badge english-badge"><i class="fas fa-pen"></i> 3 Soal Tersedia</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="content-section" id="quiz-content">
+            <div class="quiz-container">
+                <div id="quiz-container"></div>
+            </div>
+        </div>
+        <div class="footer">
+            <p>✨ Selamat belajar dan semoga keterima ptn tujuan</p>
+        </div>
+    </div>
+    <div class="expanded-card" id="sejarah-card">
+        <div class="close-btn" tabindex="0" role="button" aria-label="Tutup Kartu Sejarah"><i class="fas fa-times"></i></div>
+        <div style="text-align: center; margin-bottom: 25px;">
+            <div class="subject-icon history" style="font-size: 42px; display: inline-block;"><i class="fas fa-landmark"></i></div>
+            <h2 style="color: var(--card-text-primary); margin-bottom: 8px; font-size: 24px;">Tugas Sejarah</h2>
+            <p style="color: var(--card-text-secondary);">Materi: Perang Dunia II dan Dampaknya terhadap Dunia Modern</p>
+        </div>
+        <div class="question-box">
+            <h4>📚 Soal 1:</h4>
+            <p>Apa yang menjadi penyebab utama terjadinya Perang Dunia II dan bagaimana peristiwa tersebut mempengaruhi tatanan dunia?</p>
+        </div>
+        <div class="answer-box">
+            <h4>✅ Jawaban:</h4>
+            <p>Penyebab utama Perang Dunia II adalah invasi Jerman ke Polandia pada 1 September 1939, kebangkitan fasisme di Eropa, kebijakan ekspansionis Jepang di Asia, dan kegagalan Liga Bangsa-Bangsa dalam menjaga perdamaian dunia. Perang ini mengubah peta politik dunia dan memunculkan dua negara adidaya baru: Amerika Serikat dan Uni Soviet.</p>
+        </div>
+        <div class="question-box">
+            <h4>📚 Soal 2:</h4>
+            <p>Apa yang dimaksud dengan Revolusi Industri dan mengapa peristiwa ini pertama kali terjadi di Inggris? </p>
+        </div>
+        <div class="answer-box">
+            <h4>✅ Jawaban:</h4>
+            <p>Revolusi Industri adalah periode transformasi besar dalam sejarah manusia, di mana proses produksi berubah dari penggunaan tenaga manusia dan hewan menjadi tenaga mesin, terutama melalui mesin uap dan teknologi mekanis baru. Peristiwa ini pertama kali terjadi di Inggris karena kombinasi faktor, termasuk ketersediaan sumber daya alam seperti batubara dan bijih besi, stabilitas politik dan sosial, pasar yang luas, dan modal yang cukup untuk investasi. </p>
+        </div>
+        <div class="question-box">
+            <h4>📚 Soal 3:</h4>
+            <p>Apa penyebab utama ledakan di Pembangkit Listrik Tenaga Nuklir Chernobyl pada tanggal 26 April 1986?</p>
+        </div>
+        <div class="answer-box">
+            <h4>✅ Jawaban:</h4>
+            <p>Ledakan di Chernobyl disebabkan oleh uji coba sistem keselamatan yang gagal di Reaktor Nomor 4. Uji coba tersebut dilakukan pada daya rendah, namun menyebabkan lonjakan daya yang tidak terkendali, membuat bahan bakar uranium terlalu panas hingga meleleh dan menyebabkan ledakan besar serta kebakaran yang menghancurkan bangunan reaktor. Desain reaktor RBMK yang cacat dan tidak adanya struktur penahanan juga berkontribusi pada pelepasan radiasi yang luas ke atmosfer. Ada 3 pahlawan chernobyl yaitu insinyur Alexei Ananenko, Valeri Bespalov, dan pengawas shift Boris Baranov, yang menenggelamkan diri ke ruang bawah tanah reaktor yang terendam air radioaktif untuk membuka katup guna mencegah ledakan kedua. Tindakan mereka mencegah bencana yang jauh lebih besar,</p>
+        </div>
+        <div class="question-box">
+            <h4>📚 Soal 4:</h4>
+            <p>Sebutkan 3 negara poros (Axis Powers) dalam Perang Dunia II beserta pemimpinnya!</p>
+        </div>
+        <div class="answer-box">
+            <h4>✅ Jawaban:</h4>
+            <p>3 negara poros utama adalah: <br>• Jerman (Nazi) dipimpin oleh Adolf Hitler<br>• Italia (Fasis) dipimpin oleh Benito Mussolini<br>• Jepang (Kekaisaran) dipimpin oleh Kaisar Hirohito</p>
+        </div>
+    </div>
+    <div class="expanded-card" id="fisika-card">
+        <div class="close-btn" tabindex="0" role="button" aria-label="Tutup Kartu Fisika"><i class="fas fa-times"></i></div>
+        <div style="text-align: center; margin-bottom: 25px;">
+            <div class="subject-icon physics" style="font-size: 42px; display: inline-block;"><i class="fas fa-atom"></i></div>
+            <h2 style="color: var(--card-text-primary); margin-bottom: 8px; font-size: 24px;">Tugas Fisika</h2>
+            <p style="color: var(--card-text-secondary);">Materi: Hukum Newton tentang Gerak dan Aplikasinya</p>
+        </div>
+        <div class="question-box">
+            <h4>⚡ Soal 1:</h4>
+            <p>Sebuah benda dengan massa 5 kg ditarik dengan gaya 20 N. Berapakah percepatan yang dialami benda tersebut? Jelaskan dengan hukum Newton yang sesuai!</p>
+        </div>
+        <div class="answer-box">
+            <h4>✅ Jawaban:</h4>
+            <p>Menggunakan hukum Newton II: F = m × a<br>20 N = 5 kg × a<br>a = 20 N ÷ 5 kg = 4 m/s²<br>Jadi percepatan benda tersebut adalah 4 m/s²</p>
+        </div>
+         <div class="question-box">
+            <h4>⚡ Soal 2:</h4>
+            <p>Mengapa benda yang dilemparkan ke atas akan jatuh kembali ke bawah?</p>
+        </div>
+        <div class="answer-box">
+            <h4>✅ Jawaban:</h4>
+            <p>Benda jatuh kembali karena adanya gaya gravitasi Bumi, yaitu gaya tarik yang dimiliki Bumi terhadap semua benda di permukaannya. Ketika sebuah benda dilempar ke atas, gaya gravitasi terus-menerus menariknya ke arah pusat Bumi, sehingga akhirnya memperlambat laju benda tersebut hingga berhenti, lalu menariknya kembali ke bawah menuju Bumi. </p>
+        </div>
+        <div class="question-box">
+            <h4>⚡ Soal 3:</h4>
+            <p>Jelaskan perbedaan antara hukum Newton I, II, dan III dengan contoh aplikasi dalam kehidupan sehari-hari!</p>
+        </div>
+        <div class="answer-box">
+            <h4>✅ Jawaban:</h4>
+            <p>Hukum I: Benda akan tetap diam atau bergerak lurus beraturan kecuali ada gaya luar yang bekerja (Contoh: Penumpang terdorong ke depan saat mobil berhenti mendadak)<br>Hukum II: Percepatan benda berbanding lurus dengan gaya dan berbanding terbalik dengan massa (Contoh: Mendorong troli belanja)<br>Hukum III: Untuk setiap aksi, ada reaksi yang sama besar dan berlawanan arah (Contoh: Roket yang meluncur)</p>
+        </div>
+    </div>
+    <div class="expanded-card" id="english-card">
+        <div class="close-btn" tabindex="0" role="button" aria-label="Tutup Kartu Bahasa Inggris"><i class="fas fa-times"></i></div>
+        <div style="text-align: center; margin-bottom: 25px;">
+            <div class="subject-icon english" style="font-size: 42px; display: inline-block;"><i class="fas fa-language"></i></div>
+            <h2 style="color: var(--card-text-primary); margin-bottom: 8px; font-size: 24px;">Tugas Bahasa Inggris</h2>
+            <p style="color: var(--card-text-secondary);">Materi: Simple Present Tense dan Vocabulary Building</p>
+        </div>
+        <div class="question-box">
+            <h4>📝 Soal 1:</h4>
+            <p>Buatlah 3 kalimat menggunakan Simple Present Tense dengan kata kerja yang berbeda dan konteks yang beragam!</p>
+        </div>
+        <div class="answer-box">
+            <h4>✅ Jawaban:</h4>
+            <p>1. She goes to school every day by bicycle.<br>2. They play football in the park on weekends.<br>3. He works as a software engineer in a big company.</p>
+        </div>
+        <div class="question-box">
+            <h4>📝 Soal 2:</h4>
+            <p>Terjemahkan kalimat berikut ke dalam bahasa Inggris: "Saya biasanya bangun pukul 6 pagi, mandi, dan kemudian sarapan pukul 7 sebelum berangkat kerja."</p>
+        </div>
+        <div class="answer-box">
+            <h4>✅ Jawaban:</h4>
+            <p>1. She goes to school every day by bicycle.<br>2. They play football in the park on weekends.<br>3. He works as a software engineer in a big company.</p>
+        </div>
+        <div class="question-box">
+            <h4>📝 Soal 3:</h4>
+            <p>make 2 simple past tense sentences</p>
+        </div>
+        <div class="answer-box">
+            <h4>✅ Jawaban:</h4>
+            <p>1. She was beautiful at that event last week<br>2. They ate dinner an hour ago</p>
+        </div>
+    </div>
+<script>
+    // Navigation tabs
+    const navButtons = document.querySelectorAll('.nav-btn');
+    const contentSections = document.querySelectorAll('.content-section');
+    navButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            navButtons.forEach(b => b.classList.remove('active'));
+            contentSections.forEach(s => s.classList.remove('active'));
+            btn.classList.add('active');
+            const tab = btn.getAttribute('data-tab');
+            document.getElementById(tab + '-content').classList.add('active');
+            if(tab === 'quiz') {
+                initQuiz();
+            }
+        });
+    });
+
+    // Expanded cards open/close
+    const cards = document.querySelectorAll('.card');
+    const overlay = document.getElementById('overlay');
+    cards.forEach(card => {
+        card.addEventListener('click', () => {
+            const subject = card.getAttribute('data-subject');
+            if(!subject) return;
+            overlay.style.display = 'block';
+            document.getElementById(subject + '-card').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        });
+    });
+    const closeButtons = document.querySelectorAll('.expanded-card .close-btn');
+    closeButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            overlay.style.display = 'none';
+            document.querySelectorAll('.expanded-card').forEach(card => card.style.display = 'none');
+            document.body.style.overflow = 'auto';
+        });
+        btn.addEventListener('keydown', e => {
+            if(e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                btn.click();
+            }
+        });
+    });
+    overlay.addEventListener('click', () => {
+        overlay.style.display = 'none';
+        document.querySelectorAll('.expanded-card').forEach(card => card.style.display = 'none');
+        document.body.style.overflow = 'auto';
+    });
+
+    // Quiz data
+    const quizData = [
+        {
+            subject: "Sejarah || Jawaban Ada Dihalaman Portal Tugas",
+            question: "Apa penyebab utama Perang Dunia II?",
+            options: ["Invasi Jerman ke Polandia", "Perang Dunia I", "Revolusi Industri", "Perang Dingin"],
+            answer: 0,
+            answerText: "Invasi Jerman ke Polandia pada 1 September 1939"
+        },
+        {
+            subject: "Sejarah || Jawaban Ada Dihalaman Portal Tugas",
+            question: "Sebutkan 3 Pahlawan Chernobyl Sebagai Tim Penyelam",
+            options: ["Alexei, Valeri, Boris", "Leonid, Oleksiy, Vasily", "Prabowo, Anies, Ganjar", "Lenin, Putin, Josef"],
+            answer: 0,
+            answerText: "Alexei, Valeri, Boris"
+        },
+        {
+            subject: "Sejarah || Jawaban Ada Dihalaman Portal Tugas",
+            question: "kapan terjadinya ledakan chernobyl",
+            options: ["26 April 1988", "26 April 1986", "29 April 1986", "17 Agustus 1987"],
+            answer: 1,
+            answerText: "26 April 1986"
+        },
+        {
+            subject: "Sejarah || Jawaban Ada Dihalaman Portal Tugas",
+            question: "kapan terjadinya revolusi industri di inggris",
+            options: ["1760-1802", "1702-1760", "1760-1840", "1790-1800"],
+            answer: 2,
+            answerText: "1760-1840"
+        },
+        {
+            subject: "Sejarah || Jawaban Ada Dihalaman Portal Tugas",
+            question: "Sebutkan 3 negara poros (Axis Powers) dalam Perang Dunia II!",
+            options: ["Jerman, Italia, Jepang", "Amerika, Inggris, Rusia", "Prancis, Spanyol, Portugal", "China, India, Korea"],
+            answer: 0,
+            answerText: "Jerman, Italia, dan Jepang"
+        },
+        {
+            subject: "Fisika || Jawaban Ada Dihalaman Portal Tugas",
+            question: "Benda bermassa 5 kg ditarik gaya 20 N. Berapakah percepatan?",
+            options: ["4 m/s²", "5 m/s²", "10 m/s²", "2 m/s²"],
+            answer: 0,
+            answerText: "4 m/s² (menggunakan rumus F = m × a)"
+        },
+        {
+            subject: "Fisik || Jawaban Ada Dihalaman Portal Tugasa",
+            question: "Mobil (m = 1 ton) yang mogok ditarik dengan gaya konstan 250 N arah mendatar selama 20 detik. Berapa usaha yang dilakukan gaya tarik?",
+            options: ["10.000 Joule", "15.000 Joule", "12.000 Joule", "20.000 Joule"],
+            answer: 2,
+            answerText: "12.000 Joule"
+        },
+        {
+            subject: "Fisika || Jawaban Ada Dihalaman Portal Tugas",
+            question: "Hukum Newton III berbunyi?",
+            options: ["F = m. a", "Setiap aksi ada reaksi", "Benda diam atau bergerak lurus", "Energi kekal"],
+            answer: 1,
+            answerText: "Setiap Aksi ada reaksi"
+        },
+        {
+            subject: "Fisika || Jawaban Ada Dihalaman Portal Tugas",
+            question: "Hukum Newton II berbunyi?",
+            options: ["F = m. a", "Setiap aksi ada reaksi", "Benda diam atau bergerak lurus", "Energi kekal"],
+            answer: 0,
+            answerText: "F= m. a"
+        },
+        {
+        subject: "Fisika || Jawaban Ada Dihalaman Portal Tugas",
+            question: "Zahra sedang menarik peti. Jika gaya tarik F = 50 N membentuk sudut 37 derajat terhadap lantai. Peti itu mampu digeser sejauh 2 m, sebelum Zahra kelelahan. Berapa usaha yang dilakukan?",
+            options: ["40 Joule", "60 Joule", "80 Joule", "100 Joule"],
+            answer: 2,
+            answerText: "80 Joule"
+        },
+        {
+            subject: "Bahasa Inggris || Jawaban Ada Dihalaman Portal Tugas",
+            question: "Kalimat Simple Present Tense yang benar?",
+            options: ["She go to school", "She going to school", "She gone to school", "She goes to school"],
+            answer: 3,
+            answerText: "She goes to school"
+        },
+        {
+            subject: "Bahasa Inggris || Jawaban Ada Dihalaman Portal Tugas",
+            question: "Arti kata 'borrow' adalah?",
+            options: ["Meminjam", "Meminjamkan", "Membeli", "Menjual"],
+            answer: 0,
+            answerText: "Meminjam"
+        },
+        {
+            subject: "Bahasa Inggris",
+            question: "Brian didn't ... his parents about his english test score last week",
+            options: ["telling", "told", "tell", "telled"],
+            answer: 2,
+            answerText: "tell"
+        },
+        {
+            subject: "Bahasa Inggris",
+            question: "Maya ... some money to her sister yesterday.",
+            options: ["give", "gives", "giving", "gave"],
+            answer: 3,
+            answerText: "Meminjam"
+        },
+        {
+            subject: "Bahasa Inggris",
+            question: "Paul : Why didn't you come to the studio?<br>Alicia : The rain was big, and I was trapped.<br>Paul : Mr. Bane . . . . us how to play drum correctly, you missed the lesson.",
+            options: ["teached", "teaches", "taught", "teach"],
+            answer: 2,
+            answerText: "taught"
+        }
+    ];
+
+    let currentQuizIndex = 0;
+    let quizScore = 0;
+    let selectedAnswer = null;
+
+    function initQuiz() {
+        currentQuizIndex = 0;
+        quizScore = 0;
+        selectedAnswer = null;
+        renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+        const quizContainer = document.getElementById('quiz-container');
+        selectedAnswer = null;
+
+        if(currentQuizIndex >= quizData.length) {
+            quizContainer.innerHTML = `
+                <div class="quiz-score">
+                    <h2>🎉 Quiz Selesai!</h2>
+                    <p>Skor Kamu: ${quizScore} dari ${quizData.length}</p>
+                    <p>${quizScore === quizData.length ? 'Gokill Nilai Sempurna Temen Nya Albert Einstein Ya!! 🏆' : 'Belajar Lagi Dek! 📚'}</p>
+                    <button class="submit-btn" id="restart-btn">Mulai Lagi</button>
+                </div>
+            `;
+            document.getElementById('restart-btn').addEventListener('click', initQuiz);
+            return;
+        }
+
+        const question = quizData[currentQuizIndex];
+        quizContainer.innerHTML = `
+            <div class="question">
+                <span style="font-size: 14px; color: #666; background: #f1f5f9; padding: 4px 8px; border-radius: 12px;">
+                    ${question.subject}
+                </span>
+                <h3 style="margin-top: 10px;">Q${currentQuizIndex + 1}. ${question.question}</h3>
+            </div>
+            <ul class="options">
+                ${question.options.map((opt, i) => `
+                    <li class="option-item" tabindex="0" data-index="${i}">
+                        <input type="radio" name="quiz-option" id="option-${i}" />
+                        <label for="option-${i}">${opt}</label>
+                    </li>
+                `).join('')}
+            </ul>
+            <button class="submit-btn" id="submit-btn" disabled>Submit Jawaban</button>
+            <div id="feedback"></div>
+        `;
+
+        // Add event listeners for options
+        const optionItems = quizContainer.querySelectorAll('.option-item');
+        optionItems.forEach(item => {
+            item.addEventListener('click', () => selectOption(parseInt(item.getAttribute('data-index'))));
+            item.addEventListener('keydown', e => {
+                if(e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    selectOption(parseInt(item.getAttribute('data-index')));
+                }
+            });
+        });
+
+        // Submit button event
+        const submitBtn = document.getElementById('submit-btn');
+        submitBtn.addEventListener('click', checkAnswer);
+    }
+
+    function selectOption(index) {
+        const quizContainer = document.getElementById('quiz-container');
+        const optionItems = quizContainer.querySelectorAll('.option-item');
+        optionItems.forEach(item => {
+            item.classList.remove('selected');
+            item.querySelector('input[type="radio"]').checked = false;
+        });
+        const selectedItem = optionItems[index];
+        selectedItem.classList.add('selected');
+        selectedItem.querySelector('input[type="radio"]').checked = true;
+                selectedAnswer = index;
+        const submitBtn = document.getElementById('submit-btn');
+        if (submitBtn) submitBtn.disabled = false;
+    }
+
+    function checkAnswer() {
+        if (selectedAnswer === null) return; // Jangan lanjut jika belum pilih jawaban
+
+        const question = quizData[currentQuizIndex];
+        const feedback = document.getElementById('feedback');
+        const submitBtn = document.getElementById('submit-btn');
+
+        if (selectedAnswer === question.answer) {
+            feedback.innerHTML = `
+                <div class="feedback correct">
+                    ✅ Bener Anjayy +1 poin
+                </div>
+            `;
+            quizScore++;
+        } else {
+            feedback.innerHTML = `
+                <div class="feedback incorrect">
+                    ❌ Salah Kocak! Jawaban yang benar adalah: <strong>${question.answerText}</strong>
+                </div>
+            `;
+        }
+
+        submitBtn.disabled = true;
+
+        // Tunggu 2 detik lalu lanjut ke soal berikutnya
+        setTimeout(() => {
+            currentQuizIndex++;
+            renderQuizQuestion();
+        }, 2000);
+    }
+
+    // Toggle mode gelap/terang
+    const toggleModeBtn = document.getElementById('toggle-mode-btn');
+    toggleModeBtn.addEventListener('click', () => {
+        document.body.classList.toggle('light-mode');
+        if (document.body.classList.contains('light-mode')) {
+            toggleModeBtn.textContent = '🌙';
+        } else {
+            toggleModeBtn.textContent = '☀️';
+        }
+    });
+
+    // Inisialisasi quiz saat halaman dimuat (opsional)
+    window.addEventListener('load', () => {
+        // Jika ingin langsung tampil quiz, panggil initQuiz();
+        // initQuiz();
+    });
+</script>
+</body>
+</html>
+        
